@@ -525,7 +525,7 @@ filter is applied; there is no such index today.
 | `score` | cosine similarity from the vector stage | 0–1 |
 | `rerank_score` | cross-encoder relevance, or `null` if reranking didn't run | 0–1 |
 | `found_by` | `"vector"`, or `"keyword"` when only the keyword channel found the row | string |
-| `strong_match` | `true` when the row is shown only because its `score` cleared `[recall] strong_match` while its `rerank_score` fell under `--min-score` (see below) | bool |
+| `strong_match` | `true` when the row is shown only because the safety net kept it while its `rerank_score` fell under `--min-score` — its `score` cleared `[recall] strong_match`, or nothing else survived and the reranker also ranked it first (`[recall] agreement_match`; see below) | bool |
 
 `rerank_score` is `null` under `--no-rerank`, with a single-row result set, or
 when the model fails — which is how you tell reranked output from vector output.
@@ -583,7 +583,8 @@ in `--json`, and counted in the retrieval log as `filters.strong_match`. On a
 condensed long prompt, only similarity to the prompt as a whole counts (a
 single sentence can score high on its own, and the bar was not set for that),
 and that is the `score` reported. `hafiz config set recall.strong_match 1.0`
-turns it off.
+turns this route off; the agreement route below has its own switch, so turning
+the whole net off takes both.
 
 Measured on a real 3,270-annotation store by replaying 515 recent hook prompts
 that recalled nothing: 38 now recall one row. Read by hand, about 6 in 10 of
@@ -595,6 +596,24 @@ prompts was mostly loosely related — which is why the bar is 0.70, not lower.
 Swapping the reranker was tried and rejected: a model that ranked these pairs
 better (`jina-reranker-v1-turbo-en`) lost the off-topic separation, injecting
 something for 6 of 20 off-topic prompts at `0.05`.
+
+**Agreement route.** A second, lower bar for the same one row, used only when
+the floor would leave **nothing**. Memories that answer a question indirectly
+("can I use sqlite in the unit tests?" against "Tests run against a real
+Postgres container…") are often ranked first by the reranker but scored near
+zero. So the closest vector match is also kept when the reranker ranks it first
+too, prefers it at least 4× over its runner-up (which must have a rerank score;
+on a condensed prompt both are positions in the merged ranking), and its cosine `score` is at
+least `[recall] agreement_match` (default `0.60`). It carries the same
+`strong_match: true` mark and log count. `hafiz config set
+recall.agreement_match 1.0` turns it off. On the recall eval it lifted decision
+recall from 81% to 87% with off-topic silence unchanged. Replaying the same 515
+prompts on the (since grown) real store, 15 that recalled nothing gain one row (about 9 on
+topic, 3 loosely related, 3 not) and the 40 off-topic prompts stay silent. The
+reranker's margin turned out not to separate good rescues from bad ones (an
+off-topic "process vs thread" prompt matched a note about `processNode` with a
+24× margin); the cosine bar does, which is why it is 0.60 and not the 0.54 the
+eval alone would allow.
 
 #### Output formats
 

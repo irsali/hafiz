@@ -46,9 +46,11 @@ class AnnotationResult:
     #: ``"keyword"`` (only the full-text channel found it). See
     #: ``[recall] keyword_channel``.
     found_by: str = "vector"
-    #: True when the row is shown only because its cosine ``score`` cleared
-    #: ``[recall] strong_match`` although its ``rerank_score`` fell under the
-    #: ``min_score`` floor. At most one row per search carries it.
+    #: True when the row is shown only because the safety net kept it although
+    #: its ``rerank_score`` fell under the ``min_score`` floor: its cosine
+    #: ``score`` cleared ``[recall] strong_match``, or nothing else survived and
+    #: the reranker also ranked it first by a clear margin (``[recall]
+    #: agreement_match``). At most one row per search carries it.
     strong_match: bool = False
     #: Best-matching excerpt, set only for ``compact``/``md`` output and only
     #: when ``content`` exceeded the snippet budget. ``None`` means the full

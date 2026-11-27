@@ -1092,7 +1092,10 @@ async def search_annotations(
 
     if min_score is not None:
         kept = [r for r in candidates if r.ranking_score >= min_score]
-        rescued = _strong_match(candidates, kept, closest, load_settings().recall.strong_match)
+        recall = load_settings().recall
+        rescued = _strong_match(
+            candidates, kept, closest, recall.strong_match, recall.agreement_match
+        )
         if rescued is not None:
             # Report the similarity it was kept for: to the whole prompt, which
             # on a condensed query may differ from the text that reranked it.
@@ -1133,35 +1136,65 @@ async def search_annotations(
     return final
 
 
+#: How strongly the reranker must prefer its #1 over its #2 (as an odds
+#: ratio) for the agreement route of :func:`_strong_match`.
+AGREEMENT_ODDS = 4.0
+
+
 def _strong_match(
     candidates: list[AnnotationResult],
     kept: list[AnnotationResult],
     closest: dict[str, float],
     threshold: float,
+    agreement: float = 1.0,
 ) -> AnnotationResult | None:
-    """The closest vector match, if the floor dropped it and it is similar enough.
+    """The closest vector match, if the floor dropped it and it is trustworthy anyway.
 
     The cross-encoder can score a short, plainly worded memory near zero
     against a prompt that is about exactly it, and the floor then drops the
-    one row that mattered. Cosine similarity is a weaker signal than the
-    reranker but not a useless one: at ``threshold`` (``[recall]
-    strong_match``) it is rarely wrong on a real store. Only the single row
-    closest to the prompt *as a whole* is considered (``closest``: id → cosine
-    against the whole prompt; rows found only through one sentence of a
-    condensed prompt are not eligible), and only when reranking scored it —
-    without a reranker the floor already *is* the cosine.
+    one row that mattered. Only the single row closest to the prompt *as a
+    whole* is considered (``closest``: id → cosine against the whole prompt;
+    rows found only through one sentence of a condensed prompt are not
+    eligible), and only when reranking scored it — without a reranker the
+    floor already *is* the cosine. It is kept on either of two routes:
+
+    - **similarity** — its cosine is at least ``threshold`` (``[recall]
+      strong_match``), which is rarely wrong on a real store;
+    - **agreement** — the floor left nothing, the reranker also ranks it
+      first and prefers it at least :data:`AGREEMENT_ODDS` times over its
+      runner-up, and its cosine is at least ``agreement`` (``[recall]
+      agreement_match``). Two different models picking the same clear winner
+      is evidence even when the reranker's absolute score is tiny, which it
+      is for memories that answer a question indirectly. On a condensed
+      prompt "first" and "runner-up" are positions in the merged ranking.
+
+    Each route has its own bar; 1.0 or more turns that route off and leaves
+    the other alone.
     """
-    if threshold >= 1.0:
-        return None  # documented "off"; a cosine of exactly 1.0 must not slip through
     eligible = [r for r in candidates if r.id in closest]
     if not eligible:
         return None
     best = max(eligible, key=lambda r: closest[r.id])
-    if best.rerank_score is None or closest[best.id] < threshold:
+    if best.rerank_score is None or any(r is best for r in kept):
         return None
-    if any(r is best for r in kept):
-        return None
-    return best
+    cosine = closest[best.id]
+    # ">= 1.0 is off" is checked explicitly: a cosine of exactly 1.0 must not slip through.
+    if threshold < 1.0 and cosine >= threshold:
+        return best
+    if agreement < 1.0 and cosine >= agreement and not kept and best is candidates[0]:
+        # The margin is the evidence, so a runner-up the reranker did not score
+        # (a sentence of a condensed prompt that found one row) gives none.
+        runner_up = candidates[1].rerank_score if len(candidates) > 1 else None
+        if runner_up is not None and _odds(best.rerank_score) >= AGREEMENT_ODDS * _odds(runner_up):
+            return best
+    return None
+
+
+def _odds(p: float) -> float:
+    # Clamped both ways: the reranker reports exactly 0.0 for very negative
+    # logits, and two of those must compare as a tie, not as a 4x margin.
+    p = min(max(p, 1e-9), 1 - 1e-9)
+    return p / (1 - p)
 
 
 async def _ranked_candidates(

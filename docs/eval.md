@@ -110,7 +110,7 @@ Each run is saved in [`eval/results/`](../eval/results/) (full per-question
 detail in the `.json`). The table below is regenerated from those files by
 `python eval/run.py --update-docs`; do not edit it by hand.
 
-All three runs use the current dataset, CPU embeddings and the SQLite backend;
+All four runs use the current dataset, CPU embeddings and the SQLite backend;
 each is the recall code of the commit named, with this checkout's `eval/`:
 
 - **before-keyword** — `ad97fdc`, recall as it was before every-turn hooks and
@@ -120,23 +120,28 @@ each is the recall code of the commit named, with this checkout's `eval/`:
 - **strong-match** — adds the strong-match safety net under the floor
   (`[recall] strong_match = 0.70`). Run at `8016a2e`; the follow-up `ba0bbca`
   only changes prompts over 300 characters, which this dataset does not have.
+- **agreement-match** — adds the agreement route to that safety net: when the
+  floor would leave nothing, the closest vector match is kept if the reranker
+  also ranks it first by at least 4× over its runner-up and its cosine is at
+  least 0.60 (`[recall] agreement_match`). Run on that change before it was
+  committed, on top of `9c8701a` (the hash in the table).
 
 Runs on the first, short-only dataset are kept in
 [`eval/results/v1/`](../eval/results/v1/) and are not comparable with these.
 
 <!-- eval:results:start -->
-| Measure | before-keyword (`ad97fdc`) | keyword-channel (`52849e4`) | strong-match (`8016a2e`) |
-|---|---|---|---|
-| Exact-string recall hit@1 (n=90) | 74.4% | 84.4% | 84.4% |
-| Exact-string recall hit@6 | 78.9% | 91.1% | 91.1% |
-| Exact string visible in injected text | 76.7% | 88.9% | 88.9% |
-| Decision recall hit@1 (n=70) | 77.1% | 75.7% | 77.1% |
-| Decision recall hit@6 | 80.0% | 80.0% | 81.4% |
-| Stale-belief leak rate (n=46) | 0.0% | 0.0% | 0.0% |
-| Tokens injected, on-topic prompts, mean (n=160) | 140 | 167 | 169 |
-| Tokens injected, on-topic, p95 | 396 | 428 | 428 |
-| Off-topic prompts that inject nothing (n=30) | 96.7% | 96.7% | 96.7% |
-| Tokens injected, off-topic prompts, mean | 2.0 | 2.0 | 2.0 |
+| Measure | before-keyword (`ad97fdc`) | keyword-channel (`52849e4`) | strong-match (`8016a2e`) | agreement-match (`9c8701a`) |
+|---|---|---|---|---|
+| Exact-string recall hit@1 (n=90) | 74.4% | 84.4% | 84.4% | 85.6% |
+| Exact-string recall hit@6 | 78.9% | 91.1% | 91.1% | 92.2% |
+| Exact string visible in injected text | 76.7% | 88.9% | 88.9% | 90.0% |
+| Decision recall hit@1 (n=70) | 77.1% | 75.7% | 77.1% | 82.9% |
+| Decision recall hit@6 | 80.0% | 80.0% | 81.4% | 87.1% |
+| Stale-belief leak rate (n=46) | 0.0% | 0.0% | 0.0% | 0.0% |
+| Tokens injected, on-topic prompts, mean (n=160) | 140 | 167 | 169 | 172 |
+| Tokens injected, on-topic, p95 | 396 | 428 | 428 | 428 |
+| Off-topic prompts that inject nothing (n=30) | 96.7% | 96.7% | 96.7% | 96.7% |
+| Tokens injected, off-topic prompts, mean | 2.0 | 2.0 | 2.0 | 2.0 |
 <!-- eval:results:end -->
 
 ## How to read it
@@ -151,13 +156,24 @@ Runs on the first, short-only dataset are kept in
   it used to miss. The first dataset could not show any of this (identical
   numbers before and after): short memories leave the vector search nothing to
   miss.
-- **Decisions are still the weak spot, and the cause is still the relevance
-  floor.** Nine decision questions inject nothing at all — a silent miss, worse
-  than a wrong answer because the agent does not know it should have been told
-  something. In the five examined closely (`dc10`, `dc11`, `dc24`, `dc28`,
-  `dc42`) the right memory was the top vector match (cosine 0.55–0.65), but the
-  cross-encoder scored the short declarative decision near zero against the
-  question and `--min-score 0.05` cut it.
+- **Decisions were the weak spot because of the relevance floor.** Before the
+  agreement route, nine decision questions injected nothing at all — a silent
+  miss, worse than a wrong answer because the agent does not know it should
+  have been told something. In seven of them the right memory was already
+  ranked first by both the vector search and the reranker, but the reranker's
+  score was tiny (0.0004–0.05): the memory answers the question indirectly
+  ("can I use sqlite in the unit tests?" against "Tests run against a real
+  Postgres container"), and `--min-score 0.05` cut it.
+- **The agreement route recovers most of those, at a bar chosen on real
+  prompts.** It lifts decision hit@6 from 81.4% to 87.1% (`dc11`, `dc28`,
+  `dc42`, `dc56`) and one exact-string question (`ex85`), and adds one wrong row
+  where the answer was missing anyway (`dc31`). At a 0.54 cosine bar it would
+  also recover `dc10` and `dc24` (0.58 and 0.55) with no off-topic cost *here*,
+  but replaying real prompts showed that bar letting a real off-topic prompt
+  through and about half its rescues unrelated; 0.60 keeps all 40 real
+  off-topic prompts silent. The reranker's margin did not help tell good
+  rescues from bad. Six decision misses remain where the right memory is not
+  ranked first (rank 3 to beyond 26) — a ranking problem, not a floor one.
 - **The strong-match safety net helps less here than on a real store.** It keeps
   the closest vector match under the floor when its cosine is at least 0.70. On
   this synthetic store it recovers one question (`dc60`), because the silent

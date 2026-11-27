@@ -221,6 +221,18 @@ class RecallSettings(BaseModel):
     # on topic and the rest loosely related; 40 off-topic prompts stay silent
     # (closest 0.63). Set 1.0 to turn it off.
     strong_match: float = 0.70
+    # A second, lower bar for the same one-row safety net, used only when the
+    # floor would leave nothing: the closest vector match is kept if the
+    # reranker *also* ranks it first, preferring it at least 4x over its
+    # runner-up, and its cosine is at least this. Memories that answer a
+    # question indirectly ("can I use sqlite in tests?" vs "Tests run against a
+    # real Postgres container") rank first but score near zero. The reranker's
+    # margin alone does not separate good rescues from bad ones; this bar does.
+    # Replayed on a real store: at 0.60, 15 of 515 prompts that recalled
+    # nothing gain one row (about 9 on topic, 3 loosely related, 3 not) and 40
+    # off-topic prompts stay silent; at 0.54 one off-topic prompt (0.59)
+    # leaked. Set 1.0 to turn it off.
+    agreement_match: float = 0.60
 
 
 class DedupSettings(BaseModel):

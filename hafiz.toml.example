@@ -69,9 +69,15 @@ keyword_candidates = 6
 # Keep the closest vector match when its cosine similarity is at least this,
 # even if the reranker scores it under `--min-score` (one row at most, marked
 # `strong_match` in --json). Catches plainly worded memories the reranker
-# underrates against a chatty prompt. 1.0 turns it off.
+# underrates against a chatty prompt. 1.0 turns this route off (the agreement
+# route below has its own switch).
 # Env override: HAFIZ_RECALL__STRONG_MATCH=1.0
 strong_match = 0.70
+# Lower bar for the same safety net, used only when nothing else survives the
+# floor and the reranker also ranks that row first by a clear margin (4x).
+# Catches memories that answer a question indirectly. 1.0 turns it off.
+# Env override: HAFIZ_RECALL__AGREEMENT_MATCH=1.0
+agreement_match = 0.60
 
 [dedup]
 # Near-duplicate detection on `observe` (not `note`). Before writing, Hafiz

@@ -52,7 +52,9 @@ lower-ranked one.
 One exception, marked so you can see it: the single closest vector match is
 kept under the floor when its cosine is very high (`[recall] strong_match`,
 default 0.70), because the reranker can underrate a plainly worded memory
-against a chatty prompt about exactly it. `--json` flags that row
+against a chatty prompt about exactly it. When nothing else survives, the
+same row is also kept at a lower cosine (`[recall] agreement_match`, default
+0.60) if the reranker ranks it first by a clear margin. `--json` flags that row
 `strong_match: true`; at most one row per search carries it, after the rows
 that cleared the floor and only if `--limit` leaves room.
 
