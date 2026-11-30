@@ -1,0 +1,18 @@
+# Hafiz
+
+> Local-first memory for AI coding agents. Hafiz indexes your docs and files for semantic search and stores the decisions, warnings and learnings your agents record, in one local SQLite file (or PostgreSQL + pgvector for teams). No API key, no cloud, no account. Install with `pipx install hafiz-memory` (the package is `hafiz-memory`; the command is `hafiz`). Source-available under FSL-1.1-MIT, converting to MIT two years after each release.
+
+Agents use it through a CLI with `--json` output, or over MCP (14 tools, stdio only) when they cannot shell out. It integrates with Claude Code, Cursor, GitHub Copilot, Codex CLI and Hermes Agent via `hafiz agent install <name>`.
+
+## Docs
+
+- [README](https://github.com/irsali/hafiz/blob/main/README.md): install, quick start, supported agents, FAQ
+- [Command reference](https://github.com/irsali/hafiz/blob/main/docs/commands.md): every command, flag and `--json` shape
+- [Hermes Agent memory provider](https://github.com/irsali/hafiz/blob/main/docs/hermes.md): install and behavior as a Hermes memory plugin
+- [Architecture](https://github.com/irsali/hafiz/blob/main/docs/architecture.md): data model, knowledge vs. source layers, key flows
+- [Recall eval](https://github.com/irsali/hafiz/blob/main/docs/eval.md): rerunnable synthetic eval of recall quality, stale-belief leakage and tokens per prompt
+
+## Optional
+
+- [Roadmap](https://github.com/irsali/hafiz/blob/main/docs/roadmap.md): vision and open work
+- [License](https://github.com/irsali/hafiz/blob/main/LICENSE): FSL-1.1-MIT

@@ -111,7 +111,7 @@ def test_settings_serialization():
 
 def test_write_default_config_creates_a_usable_file(tmp_path):
     """`cp hafiz.toml.example hafiz.toml` assumed a cloned repo, which a
-    `pipx install hafiz` user does not have. init writes one instead."""
+    `pipx install hafiz-memory` user does not have. init writes one instead."""
     import tomllib
 
     from hafiz.core.config import write_default_config

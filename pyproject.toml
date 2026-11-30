@@ -3,14 +3,32 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "hafiz"
+name = "hafiz-memory"
 version = "0.1.0"
-description = "A sovereign, CLI-first intelligence layer for your workspace"
+description = "Local-first memory for AI coding agents: semantic search, decisions and learnings, one SQLite file, no API key"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
 authors = [
     { name = "Irshad" },
+]
+keywords = [
+    "ai-agents", "agent-memory", "memory", "mcp", "model-context-protocol",
+    "claude-code", "hermes-agent", "cursor", "semantic-search", "pgvector",
+    "sqlite-vec", "local-first", "second-brain", "cli",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    # FSL-1.1-MIT is source-available, not OSI-approved, until each release's
+    # second anniversary, when it converts to MIT. Say so rather than claim "MIT".
+    "License :: Other/Proprietary License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+    "Topic :: Text Processing :: Indexing",
 ]
 dependencies = [
     "typer>=0.12",
@@ -40,9 +58,14 @@ dependencies = [
 Homepage = "https://github.com/irsali/hafiz"
 Repository = "https://github.com/irsali/hafiz"
 Issues = "https://github.com/irsali/hafiz/issues"
+Documentation = "https://github.com/irsali/hafiz/blob/main/docs/commands.md"
 
 [project.scripts]
 hafiz = "hafiz.cli:main"
+# Same entry point under the distribution's own name. `uvx <package>` runs the
+# executable named after the package, so the MCP Registry's server.json can say
+# `uvx --from "hafiz-memory[mcp]" hafiz-memory mcp` without a second program.
+hafiz-memory = "hafiz.cli:main"
 
 [project.optional-dependencies]
 # `hafiz mcp` — the stdio MCP server, for agents that cannot shell out.
@@ -65,7 +88,7 @@ mcp = [
 # reinstalling the extra appears to succeed and changes nothing. Never combine
 # two of these extras.
 cuda = [
-    # CUDA-only wheels; no macOS build. The markers let `pip install hafiz[cuda]`
+    # CUDA-only wheels; no macOS build. The markers let `pip install hafiz-memory[cuda]`
     # succeed on a Mac (the extra resolves to nothing) instead of erroring — Apple
     # Silicon runs CPU embeddings, which the `auto` device path falls back to.
     "fastembed-gpu>=0.8 ; sys_platform != 'darwin'",
@@ -99,6 +122,11 @@ dev = [
     # an extra CI never tests.
     "mcp>=2.0",
 ]
+
+# The import package is `hafiz`, not `hafiz_memory` (the distribution name), so
+# hatchling's name-based guess no longer finds it. Say it explicitly.
+[tool.hatch.build.targets.wheel]
+packages = ["hafiz"]
 
 [tool.ruff]
 target-version = "py312"

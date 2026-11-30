@@ -149,7 +149,10 @@ def diagnose_accelerators(
                 hardware=gpu_name,
                 state="missing",
                 detail=f"{gpu_name} present but no CUDA onnxruntime installed",
-                fix="pipx install -e '.[cuda]' --force  (or: pipx inject hafiz onnxruntime-gpu)",
+                fix=(
+                    "pipx install -e '.[cuda]' --force  "
+                    "(or: pipx inject hafiz-memory onnxruntime-gpu)"
+                ),
             )
         )
 

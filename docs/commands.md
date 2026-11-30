@@ -54,7 +54,7 @@ Config keys are resolved against the settings models rather than an allowlist, s
 
 **First run is two commands, not a checklist.** `hafiz init` used to assume a
 config already existed and told you to `cp hafiz.toml.example hafiz.toml` — a
-file a `pipx install hafiz` user does not have — and an unreachable database
+file a `pipx install hafiz-memory` user does not have — and an unreachable database
 surfaced as a traceback. It now writes the config itself and turns a failed
 connection into the exact remedy. The written file carries the *built-in*
 defaults, never the current environment: a throwaway `HAFIZ_DATABASE__URL` in
@@ -335,7 +335,7 @@ present, distinguishing:
 |---|---|---|
 | `active` | provider available | — |
 | `shadowed` | accelerator wheel installed, provider absent — the CPU wheel (a `fastembed` dependency) overwrote it | `pipx runpip hafiz uninstall -y onnxruntime`. **Do not** reinstall the extra; it is already installed and would be shadowed again. |
-| `missing` | hardware present, no accelerator wheel | install `hafiz[cuda]` or `hafiz[openvino]` |
+| `missing` | hardware present, no accelerator wheel | install `hafiz-memory[cuda]` or `hafiz-memory[openvino]` |
 | `no-hardware` | not reported at all | — |
 
 **Tunable resolution order:** `env (HAFIZ_*__*)` → `hafiz.toml` → sticky tuning cache → built-in default. The sticky layer is written by `doctor --apply` / `config apply` and keyed to a host fingerprint that invalidates itself when the RAM class, GPU presence, OS/arch, or onnxruntime provider set materially changes. Clear it with `config clear-sticky`.
@@ -375,7 +375,7 @@ Client config:
 {"mcpServers": {"hafiz": {"command": "hafiz", "args": ["mcp"]}}}
 ```
 
-Needs the optional extra — `pipx inject hafiz mcp`, or `pip install 'hafiz[mcp]'`. It is an extra because the SDK pulls 19 transitive packages (starlette, uvicorn, sse-starlette, a compiled `cryptography`) — an entire HTTP server stack this stdio-only transport never touches.
+Needs the optional extra — `pipx inject hafiz-memory mcp`, or `pip install 'hafiz-memory[mcp]'`. It is an extra because the SDK pulls 19 transitive packages (starlette, uvicorn, sse-starlette, a compiled `cryptography`) — an entire HTTP server stack this stdio-only transport never touches.
 
 **The 14 tools.** Read: `hafiz_context`, `hafiz_query`, `hafiz_recall_observations`, `hafiz_recall_session`, `hafiz_journal`, `hafiz_distill`, `hafiz_reconcile`, `hafiz_retrievals`, `hafiz_status`, `hafiz_guide`. Write: `hafiz_observe`, `hafiz_note`, `hafiz_capture`, `hafiz_session`.
 

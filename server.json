@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.irsali/hafiz",
+  "title": "Hafiz",
+  "description": "Local-first memory for AI agents: search docs, record and recall decisions. No API key.",
+  "repository": {
+    "url": "https://github.com/irsali/hafiz",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/irsali/hafiz",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "hafiz-memory",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--from",
+          "value": "hafiz-memory[mcp]"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

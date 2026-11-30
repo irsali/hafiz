@@ -90,6 +90,7 @@ When a change touches Layer 1, call out the cross-cutting impact and prefer a La
 ```bash
 pipx install -e ".[gpu,dev]" --force   # drop [gpu] if no CUDA
 ```
+The distribution is `hafiz-memory` (the PyPI name `hafiz` is an unrelated project); the command, import package and repo are still `hafiz`. If your editable install predates the rename, run `pipx uninstall hafiz` first — otherwise two venvs both provide a `hafiz` command.
 
 ### Run tests
 ```bash

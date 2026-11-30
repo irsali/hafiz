@@ -103,7 +103,7 @@ def write_default_config(
 
     First-run friction was the largest drop-off in the install path, and
     the advice it replaced (`cp hafiz.toml.example hafiz.toml`) assumed a
-    cloned repo — which a `pipx install hafiz` user does not have. The
+    cloned repo — which a `pipx install hafiz-memory` user does not have. The
     defaults here are the ones the code already uses, so the file is a
     starting point to edit rather than a set of decisions to make before
     anything works.

@@ -8,7 +8,7 @@ surface, a desktop or hosted client with no shell — the same knowledge
 layer is served over MCP:
 
 ```bash
-pipx install "hafiz[mcp]"    # the extra is not installed by default
+pipx install "hafiz-memory[mcp]"    # the extra is not installed by default
 hafiz mcp                    # stdio server; no port, no listener
 ```
 

@@ -1,17 +1,45 @@
 # Hafiz
 
-A sovereign, CLI-first intelligence layer for your workspace. Hafiz indexes your docs and files, stores observations, and provides semantic search from the terminal or any AI agent.
+<!-- mcp-name: io.github.irsali/hafiz -->
 
-It runs on a **single local file** by default — no database server to install. Postgres + pgvector remains fully supported for shared and multi-machine installs.
+**Local-first memory for AI coding agents.** Hafiz indexes your docs and files for semantic search, and stores the decisions, warnings and learnings your agents record. It runs on a **single local file** by default (SQLite) — no database server, no API key, no account. Postgres + pgvector remains fully supported for shared and multi-machine installs.
+
+Agents use it through a plain CLI with `--json` output, or over MCP when they cannot shell out.
 
 ## Quick Start
 
 ```bash
-pipx install "hafiz[gpu] @ git+https://github.com/irsali/hafiz.git"  # or without [gpu]
+pipx install hafiz-memory     # the package is `hafiz-memory`; it installs the `hafiz` command
 hafiz init                    # writes a starter config, creates the schema
 hafiz ingest . --project my-project
 hafiz query "how does authentication work?"
+hafiz agent install claude-code   # teach your agent to use it (see "Works with")
 ```
+
+The PyPI name `hafiz` belongs to an unrelated project, which is why the package is `hafiz-memory`. The command, the config directory and the GitHub repo are all still `hafiz`.
+
+## Works with
+
+| Agent | How | Install |
+|---|---|---|
+| Claude Code | Instruction file + optional hooks that recall per prompt and capture transcripts | `hafiz agent install claude-code --hooks` |
+| Cursor | Rules file (`.cursor/rules/hafiz.mdc`) | `hafiz agent install cursor --local` |
+| GitHub Copilot | Instructions file (`.github/copilot-instructions.md`) | `hafiz agent install github-copilot --local` |
+| Codex CLI | `~/.codex/AGENTS.md` | `hafiz agent install codex` |
+| Hermes Agent | Memory provider plugin, runs alongside Hermes' built-in memory — see [docs/hermes.md](docs/hermes.md) | `hafiz agent install hermes` |
+| Any MCP client | 14 tools over stdio (no port, no listener) | `pipx install "hafiz-memory[mcp]"`, then `hafiz mcp` |
+
+## Questions
+
+**Does it need an API key or a cloud account?** No. Embeddings run on your machine (`nomic-embed-text-v1.5` through ONNX), and agents record meaning with `hafiz observe` / `hafiz note` — Hafiz never calls an LLM itself.
+
+**Where is my data?** In one file, `~/.local/share/hafiz/hafiz.db`, created owner-only (`0600`). Back it up by copying it. Use PostgreSQL instead if you want one brain shared across machines.
+
+**What happens when a decision changes?** The new one supersedes the old one (`hafiz observe … --supersedes <id>`), and recall stops returning the retired one. [docs/eval.md](docs/eval.md) measures that, along with exact-string recall and tokens injected per prompt, on synthetic data you can rerun.
+
+**Is it open source?** It is source-available under [FSL-1.1-MIT](LICENSE): free for any use except offering Hafiz as a competing commercial product or service, and each release converts to MIT two years after it ships. It is not OSI-approved open source until then.
+
+**Which Python?** 3.12 or newer.
 
 That's the whole setup. No server, no database to create, no connection string
 to get right: `hafiz init` writes `~/.config/hafiz/hafiz.toml` if you don't have
@@ -27,7 +55,7 @@ See the full setup guide below. Doing a cross-machine or cross-agent test? See [
 
 - **Python 3.12+** -- `python3 --version`
 - **That's it** for the default setup — the embedded store needs no server. PostgreSQL is optional; see [Using PostgreSQL](#using-postgresql-shared-or-multi-machine).
-- **NVIDIA GPU + CUDA drivers** (optional) -- for accelerated embeddings (`nvidia-smi` to verify). Install the `[cuda]` extra (`[gpu]` is a kept alias). CUDA-only: the extra is a no-op on macOS (it resolves to nothing), so Apple Silicon runs CPU embeddings — `pipx install "hafiz[cuda]"` is safe but installs the plain CPU path there.
+- **NVIDIA GPU + CUDA drivers** (optional) -- for accelerated embeddings (`nvidia-smi` to verify). Install the `[cuda]` extra (`[gpu]` is a kept alias). CUDA-only: the extra is a no-op on macOS (it resolves to nothing), so Apple Silicon runs CPU embeddings — `pipx install "hafiz-memory[cuda]"` is safe but installs the plain CPU path there.
 
   > **Verify it actually took.** `onnxruntime`, `onnxruntime-gpu` and
   > `onnxruntime-openvino` all install the *same* `onnxruntime` import package,
@@ -38,7 +66,7 @@ See the full setup guide below. Doing a cross-machine or cross-agent test? See [
   > (`pipx runpip hafiz uninstall -y onnxruntime`), **not** to reinstall the
   > extra. Never combine two accelerator extras.
 
-- **Intel NPU / iGPU** (optional, experimental) -- `pipx install "hafiz[openvino]"`.
+- **Intel NPU / iGPU** (optional, experimental) -- `pipx install "hafiz-memory[openvino]"`.
   Speedup for hafiz's embedding model is **unmeasured**; offered because the
   hardware is otherwise idle. Benchmark before adopting.
 
@@ -51,14 +79,17 @@ See the full setup guide below. Doing a cross-machine or cross-agent test? See [
 sudo apt install pipx   # Debian/Ubuntu
 pipx ensurepath          # Add ~/.local/bin to PATH (restart shell after)
 
-# Install Hafiz
-pipx install git+https://github.com/irsali/hafiz.git
+# Install Hafiz from PyPI (the package is `hafiz-memory`; the command is `hafiz`)
+pipx install hafiz-memory
 
 # With GPU acceleration (requires CUDA drivers). `gpu` is an alias for `cuda`.
-pipx install "hafiz[cuda] @ git+https://github.com/irsali/hafiz.git"
+pipx install "hafiz-memory[cuda]"
 
-# Upgrade to latest from GitHub
-pipx upgrade hafiz
+# Or the latest commit from GitHub
+pipx install "hafiz-memory @ git+https://github.com/irsali/hafiz.git"
+
+# Upgrade
+pipx upgrade hafiz-memory
 
 # Editable install from local clone (changes apply instantly)
 pipx install -e ".[gpu]" --force   # or without [gpu]
@@ -86,11 +117,11 @@ Tested on Windows 11 with PowerShell. Requires [Git for Windows](https://git-scm
 python -m pip install --user pipx
 python -m pipx ensurepath        # restart PowerShell after this
 
-# Install Hafiz
-pipx install "git+https://github.com/irsali/hafiz.git"
+# Install Hafiz (the package is `hafiz-memory`; the command is `hafiz`)
+pipx install hafiz-memory
 
 # With GPU acceleration (requires CUDA drivers)
-pipx install "hafiz[gpu] @ git+https://github.com/irsali/hafiz.git"
+pipx install "hafiz-memory[gpu]"
 
 # Editable install from local clone
 pipx install -e ".[gpu]" --force   # or without [gpu]
@@ -263,7 +294,7 @@ installed by default, because its SDK pulls in an HTTP server stack a stdio
 server never touches:
 
 ```bash
-pipx install "hafiz[mcp]"
+pipx install "hafiz-memory[mcp]"
 ```
 
 Then point the client at it. Transport is stdio only — no port, no listener:

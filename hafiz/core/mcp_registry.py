@@ -38,7 +38,7 @@ environment-mutating stays on the CLI, where a human is present and the act
 is deliberate.
 
 This module must not import ``mcp``. The SDK is an optional extra
-(``pip install hafiz[mcp]``), and the drift tests have to run without it.
+(``pip install hafiz-memory[mcp]``), and the drift tests have to run without it.
 """
 
 from __future__ import annotations

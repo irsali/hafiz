@@ -217,7 +217,7 @@ def mcp(
 
         {"mcpServers": {"hafiz": {"command": "hafiz", "args": ["mcp"]}}}
 
-    Needs the optional extra: `pipx inject hafiz mcp`.
+    Needs the optional extra: `pipx inject hafiz-memory mcp`.
     """
     from hafiz.commands.mcp import run_mcp
 

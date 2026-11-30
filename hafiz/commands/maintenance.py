@@ -1207,7 +1207,8 @@ def run_doctor(
         not missing_modules,
         detail=("all present" if not missing_modules else f"missing: {', '.join(missing_modules)}"),
         fix=(
-            f"`pipx inject hafiz {' '.join(missing_modules)}` (or `pipx reinstall hafiz`)"
+            f"`pipx inject hafiz-memory {' '.join(missing_modules)}` "
+            "(or `pipx reinstall hafiz-memory`)"
             if missing_modules
             else ""
         ),

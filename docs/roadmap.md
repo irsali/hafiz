@@ -14,7 +14,7 @@ Every tool and agent you use — Claude Code, Cursor, Copilot, Aider, a research
 >
 > **Dropped from scope (as of 2026-04-21):** REST API layer. Hafiz's primary contract is `hafiz` + `--json`; there is no HTTP surface and none planned.
 >
-> **MCP reinstated (2026-09-06), reversing half of that decision.** `hafiz mcp` serves the knowledge layer to agents that *cannot* shell out — Cursor chat, desktop and hosted clients — over **stdio only**: no HTTP, no SSE, no listening socket. It is 14 tools giving full capability parity of the knowledge surface, generated from one registry keyed to the same core functions the CLI calls, so it cannot drift from the CLI contract. Install/admin, destructive and long-running ingest commands are deliberately absent: an MCP client calls tools without asking anyone, so those stay on the CLI where a human is present. Needs the optional extra — `pip install hafiz[mcp]`.
+> **MCP reinstated (2026-09-06), reversing half of that decision.** `hafiz mcp` serves the knowledge layer to agents that *cannot* shell out — Cursor chat, desktop and hosted clients — over **stdio only**: no HTTP, no SSE, no listening socket. It is 14 tools giving full capability parity of the knowledge surface, generated from one registry keyed to the same core functions the CLI calls, so it cannot drift from the CLI contract. Install/admin, destructive and long-running ingest commands are deliberately absent: an MCP client calls tools without asking anyone, so those stay on the CLI where a human is present. Needs the optional extra — `pip install hafiz-memory[mcp]`.
 >
 > This file is the **product vision + future backlog**. It is *not* the development guide — see [CLAUDE.md](../CLAUDE.md) for conventions, layout, and how to add a command. [commands.md](commands.md) is the source of truth for command shapes and flags.
 
@@ -273,7 +273,7 @@ Ideas, not committed — most are unblocked by the Structural Grounding work (Ph
 1. **Any agent can query Hafiz in under 2 seconds.**
 2. **Hafiz stays fresh automatically** — no manual "re-index" needed (watcher + git hooks).
 3. **Zero vendor lock-in** — runs entirely on your machine, your database, your models.
-4. **One command to install:** `pipx install hafiz` and it's available everywhere.
+4. **One command to install:** `pipx install hafiz-memory` and it's available everywhere.
 5. **Observations persist across sessions** — what Cursor learns today, Claude Code knows tomorrow.
 6. **Any agent, any content, one query surface.** A research agent saving papers, a coding agent committing features, and a writing agent drafting notes all read and write through the same Hafiz — no per-domain API, no per-agent adapter beyond `hafiz agent install`.
 7. **Branch switches re-index in seconds, not minutes** — proportional to the delta, not the corpus. (Landing with Phase 6.)

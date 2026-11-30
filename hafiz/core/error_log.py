@@ -166,8 +166,8 @@ def _recognize_module_not_found(
     if declared:
         return (
             f"hafiz declares `{missing}` as a runtime dep, but your install "
-            f"is missing it. Fix: `pipx inject hafiz {missing}` or "
-            f"`pipx reinstall hafiz`.",
+            f"is missing it. Fix: `pipx inject hafiz-memory {missing}` or "
+            f"`pipx reinstall hafiz-memory`.",
             ctx,
         )
     return (
@@ -376,7 +376,7 @@ def _hafiz_version() -> str | None:
     try:
         import importlib.metadata as _md
 
-        return _md.version("hafiz")
+        return _md.version("hafiz-memory")
     except Exception:
         return None
 

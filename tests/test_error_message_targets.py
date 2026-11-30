@@ -3,7 +3,7 @@
 `workitems/` is **gitignored** (.gitignore:48) — it is the owner's private
 design record, and `docs/roadmap.md` is its public equivalent. So a runtime
 error that says "see workitems/done/structural-grounding.md" sends a
-`pipx install hafiz` user to a file they will never have. Three did:
+`pipx install hafiz-memory` user to a file they will never have. Three did:
 
   - core/extractor.py   ExtractContractError on a v1 extraction payload
   - core/database.py    the _RemovedInV5 stub, on any use of a dropped model

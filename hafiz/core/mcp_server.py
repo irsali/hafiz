@@ -67,8 +67,8 @@ def _require_sdk():
     except ImportError as e:  # pragma: no cover — exercised by hand, not in CI
         raise MissingDependencyError(
             "The MCP server needs the optional 'mcp' extra.\n\n"
-            "  pipx inject hafiz mcp          # if hafiz was installed with pipx\n"
-            "  pip install 'hafiz[mcp]'       # otherwise\n\n"
+            "  pipx inject hafiz-memory mcp          # if hafiz was installed with pipx\n"
+            "  pip install 'hafiz-memory[mcp]'       # otherwise\n\n"
             "It is optional because the SDK pulls a full HTTP server stack "
             "(starlette, uvicorn, cryptography) that a stdio-only server never uses."
         ) from e
@@ -198,7 +198,7 @@ def _hafiz_version() -> str:
     try:
         from importlib.metadata import version
 
-        return version("hafiz")
+        return version("hafiz-memory")
     except Exception:  # noqa: BLE001
         return "0"
 
