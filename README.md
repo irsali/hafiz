@@ -26,7 +26,7 @@ The PyPI name `hafiz` belongs to an unrelated project, which is why the package 
 | Cursor | Rules file (`.cursor/rules/hafiz.mdc`) | `hafiz agent install cursor --local` |
 | GitHub Copilot | Instructions file (`.github/copilot-instructions.md`) | `hafiz agent install github-copilot --local` |
 | Codex CLI | `~/.codex/AGENTS.md` | `hafiz agent install codex` |
-| Hermes Agent | Memory provider plugin, runs alongside Hermes' built-in memory — see [docs/hermes.md](docs/hermes.md) | `hafiz agent install hermes` |
+| Hermes Agent | Memory provider plugin, runs alongside Hermes' built-in memory — see [docs/hermes.md](https://github.com/irsali/hafiz/blob/main/docs/hermes.md) | `hafiz agent install hermes` |
 | Any MCP client | 14 tools over stdio (no port, no listener) | `pipx install "hafiz-memory[mcp]"`, then `hafiz mcp` |
 
 ## Questions
@@ -35,9 +35,9 @@ The PyPI name `hafiz` belongs to an unrelated project, which is why the package 
 
 **Where is my data?** In one file, `~/.local/share/hafiz/hafiz.db`, created owner-only (`0600`). Back it up by copying it. Use PostgreSQL instead if you want one brain shared across machines.
 
-**What happens when a decision changes?** The new one supersedes the old one (`hafiz observe … --supersedes <id>`), and recall stops returning the retired one. [docs/eval.md](docs/eval.md) measures that, along with exact-string recall and tokens injected per prompt, on synthetic data you can rerun.
+**What happens when a decision changes?** The new one supersedes the old one (`hafiz observe … --supersedes <id>`), and recall stops returning the retired one. [docs/eval.md](https://github.com/irsali/hafiz/blob/main/docs/eval.md) measures that, along with exact-string recall and tokens injected per prompt, on synthetic data you can rerun.
 
-**Is it open source?** It is source-available under [FSL-1.1-MIT](LICENSE): free for any use except offering Hafiz as a competing commercial product or service, and each release converts to MIT two years after it ships. It is not OSI-approved open source until then.
+**Is it open source?** It is source-available under [FSL-1.1-MIT](https://github.com/irsali/hafiz/blob/main/LICENSE): free for any use except offering Hafiz as a competing commercial product or service, and each release converts to MIT two years after it ships. It is not OSI-approved open source until then.
 
 **Which Python?** 3.12 or newer.
 
@@ -49,7 +49,7 @@ one and creates a single file at `~/.local/share/hafiz/hafiz.db` (owner-only,
 Running a team, or want one brain shared across machines? See
 [Using PostgreSQL](#using-postgresql-shared-or-multi-machine).
 
-See the full setup guide below. Doing a cross-machine or cross-agent test? See [docs/testing-cross-machine.md](docs/testing-cross-machine.md).
+See the full setup guide below. Doing a cross-machine or cross-agent test? See [docs/testing-cross-machine.md](https://github.com/irsali/hafiz/blob/main/docs/testing-cross-machine.md).
 
 ## Prerequisites
 
@@ -259,7 +259,7 @@ hafiz ingest /path/to/your/project --project my-project
 > fetches a second, smaller (~90 MB) reranker the same way. After that,
 > everything runs locally and offline.
 
-> **Multi-project workspaces:** ingest one project at a time, sequentially in the same shell. Each `hafiz ingest` process loads its own embedding model and embed-call peak RSS scales with `embedding.max_part_chars`; running ingest in parallel (multiple VSCode tasks, CI matrix shards on one host, git hooks firing across sibling repos) multiplies both and can OOM. See [docs/commands.md](docs/commands.md#indexing) for the full note.
+> **Multi-project workspaces:** ingest one project at a time, sequentially in the same shell. Each `hafiz ingest` process loads its own embedding model and embed-call peak RSS scales with `embedding.max_part_chars`; running ingest in parallel (multiple VSCode tasks, CI matrix shards on one host, git hooks firing across sibling repos) multiplies both and can OOM. See [docs/commands.md](https://github.com/irsali/hafiz/blob/main/docs/commands.md#indexing) for the full note.
 
 ### 6. Try it out
 
@@ -316,7 +316,7 @@ as search. Install, destructive and long-running commands (`init`, `hooks`,
 exposed — an MCP client calls tools without asking anyone, and those belong
 where a human is present. Writes are attributed to the connecting client, so
 the audit trail records which agent wrote what. See
-[docs/commands.md](docs/commands.md) for the tool list.
+[docs/commands.md](https://github.com/irsali/hafiz/blob/main/docs/commands.md) for the tool list.
 
 ## The Capture → Distill Loop
 
@@ -699,7 +699,7 @@ All agents should use `--json` for machine-readable output. The recommended work
 4. `hafiz observe "<decision>" --type decision` after deciding (`--supersedes <old-id>` if replacing a prior decision)
 5. `hafiz journal --since 7d` / `hafiz distill --since 7d` periodically to review and promote raw notes into decisions
 
-**How well does recall work?** There is a small, synthetic, rerunnable eval — exact-string recall, decision recall (including superseded decisions) and tokens injected per prompt: [docs/eval.md](docs/eval.md).
+**How well does recall work?** There is a small, synthetic, rerunnable eval — exact-string recall, decision recall (including superseded decisions) and tokens injected per prompt: [docs/eval.md](https://github.com/irsali/hafiz/blob/main/docs/eval.md).
 
 ## Development
 
@@ -777,6 +777,6 @@ docs/                  -- All narrative documentation
 
 ## License
 
-[FSL-1.1-MIT](LICENSE) — Functional Source License. Free for any use except
+[FSL-1.1-MIT](https://github.com/irsali/hafiz/blob/main/LICENSE) — Functional Source License. Free for any use except
 offering Hafiz as a competing commercial product or service. Each release
 converts to the MIT License two years after its release date.
