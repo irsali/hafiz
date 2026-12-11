@@ -21,7 +21,7 @@ import hashlib
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 
 from hafiz.core.database import (
     Embedding,
@@ -257,7 +257,14 @@ async def test_a_vanished_unit_drops_its_vectors_and_comes_back_searchable():
                 .where(UnitRevision.superseded_at.is_(None))
             )
         ).scalar_one()
-    assert await _count("embeddings", where=f"unit_revision_id = '{current.id}'") >= 1
+        # Bound parameter, not an f-string: SQLite stores UUIDs without dashes,
+        # so a dashed literal matches nothing there while Postgres accepts it.
+        vectors = await s.scalar(
+            select(func.count())
+            .select_from(Embedding)
+            .where(Embedding.unit_revision_id == current.id)
+        )
+    assert vectors >= 1
 
 
 @pytest.mark.asyncio

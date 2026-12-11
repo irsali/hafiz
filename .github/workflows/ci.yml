@@ -41,7 +41,7 @@ jobs:
         image: pgvector/pgvector:pg17
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_PASSWORD: ci-pg-secret-7f3a
           POSTGRES_DB: hafiz
         ports:
           - 5432:5432
@@ -51,7 +51,10 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      HAFIZ_DATABASE__URL: postgresql+asyncpg://postgres:postgres@localhost:5432/hafiz
+      # Not "postgres": tests/test_redaction.py asserts the password never
+      # appears in CLI output, and "postgres" is also the username and part
+      # of the URL scheme, so a password of that name can never pass.
+      HAFIZ_DATABASE__URL: postgresql+asyncpg://postgres:ci-pg-secret-7f3a@localhost:5432/hafiz
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
