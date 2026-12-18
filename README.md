@@ -1,4 +1,6 @@
 # Hafiz
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-irsali-hafiz-274d9917/badge.svg)](https://www.tensorblock.co/mcp/servers/github-irsali-hafiz-274d9917)
+
 
 <!-- mcp-name: io.github.irsali/hafiz -->
 
