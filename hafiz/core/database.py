@@ -653,16 +653,19 @@ def get_session_factory(url: str | None = None) -> async_sessionmaker[AsyncSessi
 
 
 def _alembic_config(url: str | None = None):
-    """Build an Alembic Config pointing at the packaged alembic/ directory."""
+    """Build an Alembic Config pointing at the migrations shipped inside the package.
+
+    The migrations live in ``hafiz/migrations`` so they travel in the wheel. There is no
+    ``alembic.ini`` here: the repo-root one is only for ``alembic revision`` during development.
+    """
     from pathlib import Path
 
     from alembic.config import Config
 
-    import hafiz
-
-    hafiz_root = Path(hafiz.__file__).resolve().parent.parent
-    cfg = Config(str(hafiz_root / "alembic.ini"))
-    cfg.set_main_option("script_location", str(hafiz_root / "alembic"))
+    cfg = Config()
+    cfg.set_main_option(
+        "script_location", str(Path(__file__).resolve().parent.parent / "migrations")
+    )
     cfg.set_main_option("sqlalchemy.url", normalize_url(url or get_settings().database.url))
     return cfg
 
@@ -709,7 +712,7 @@ async def create_tables(url: str | None = None) -> list[str | None]:
     # `url` selects the *backend*, not the database. Both halves of this
     # function reach the configured store regardless: the embedded branch
     # takes its engine from `get_engine`, a process-wide singleton, and
-    # `alembic/env.py` overwrites `sqlalchemy.url` with `load_settings()`
+    # `hafiz/migrations/env.py` overwrites `sqlalchemy.url` with `load_settings()`
     # before either branch can use it.
     #
     # Passing a different URL therefore used to create tables and stamp

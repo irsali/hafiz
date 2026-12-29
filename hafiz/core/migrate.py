@@ -224,7 +224,7 @@ async def _prepare_target(engine, url: str) -> None:
 
     Deliberately *not* :func:`hafiz.core.database.create_tables`. That takes a
     URL but resolves the engine from the process-wide singleton, and
-    ``alembic/env.py`` overwrites ``sqlalchemy.url`` with ``load_settings()``
+    ``hafiz/migrations/env.py`` overwrites ``sqlalchemy.url`` with ``load_settings()``
     — so calling it here created tables and stamped Alembic on the *currently
     configured* database rather than the target. Silent, because both
     operations are idempotent against a store already at head.

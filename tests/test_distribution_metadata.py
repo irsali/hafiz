@@ -88,3 +88,21 @@ def test_readme_documents_every_agent_it_lists():
         "hafiz agent install hermes",
     ):
         assert command in README
+
+
+def test_migrations_ship_inside_the_package():
+    """``hafiz init`` runs Alembic, so the wheel must contain the migrations.
+
+    The wheel packages ``hafiz/`` only. When the migrations sat in a repo-root
+    ``alembic/`` folder, a PyPI install looked for them in ``site-packages/alembic``
+    (the unrelated Alembic library) and ``hafiz init`` died on first run — while every
+    editable install, the only kind anyone develops on, kept working.
+    """
+    import hafiz
+    from hafiz.core.database import _alembic_config
+
+    package_dir = Path(hafiz.__file__).resolve().parent
+    script_dir = Path(_alembic_config("sqlite:///x.db").get_main_option("script_location"))
+    assert script_dir.resolve().is_relative_to(package_dir)
+    assert (script_dir / "env.py").is_file()
+    assert any((script_dir / "versions").glob("0001_*.py"))

@@ -135,6 +135,11 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
 
+# Shipped migrations are frozen: never edit one, not even to reorder imports. They moved from the
+# repo-root `alembic/` into `hafiz/migrations/`, which changes how isort classifies `alembic`.
+[tool.ruff.lint.per-file-ignores]
+"hafiz/migrations/versions/*" = ["I001"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

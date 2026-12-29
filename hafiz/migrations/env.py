@@ -12,10 +12,10 @@ an async driver", which reads as a Hafiz bug rather than a URL to fix.
 import asyncio
 from logging.config import fileConfig
 
+from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from alembic import context
 from hafiz.core.database import Base
 
 # Alembic Config object

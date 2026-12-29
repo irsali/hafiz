@@ -26,7 +26,7 @@ When trade-offs arise, favor the experience of the thousandth user over the conv
 - **DB:** PostgreSQL + pgvector via SQLAlchemy 2.0 **async** + asyncpg.
 - **Embeddings:** fastembed (`nomic-embed-text-v1.5`, 768-dim, ONNX; GPU via `fastembed-gpu`).
 - **Chunking:** custom logic in [hafiz/core/chunker.py](hafiz/core/chunker.py).
-- **Migrations:** Alembic ([alembic/versions/](alembic/versions/)).
+- **Migrations:** Alembic ([hafiz/migrations/versions/](hafiz/migrations/versions/)) — inside the package so the wheel ships them.
 - **Config:** pydantic-settings reading `hafiz.toml` (cwd → `~/.config/hafiz/` → `/etc/hafiz/`).
 - **Tests:** pytest + pytest-asyncio (`asyncio_mode = "auto"`).
 - **Lint/format:** ruff (`target-version = py312`, `line-length = 100`).
@@ -61,9 +61,10 @@ hafiz/
 │   └── watcher.py      # watchdog-based file watcher
 ├── data/agents/
 │   └── skills.md       # Layer 1 contract — installed by `hafiz agent install`
+├── migrations/         # Alembic env + versions — must stay inside the package (ships in the wheel)
 └── scripts/            # One-off maintenance scripts
 
-alembic/                # Schema migrations
+alembic.ini             # Dev-only: lets `alembic revision` find hafiz/migrations
 tests/                  # pytest suite (test_chunker, test_cli, test_config, test_search)
 workitems/              # Local-only backlog & planning (gitignored) — see "Work Items" below
 docs/                   # All narrative documentation
@@ -111,6 +112,9 @@ alembic revision --autogenerate -m "<summary>"
 alembic upgrade head
 ```
 Migrations target the DB configured under `[database].url` in `hafiz.toml`. Never edit a shipped migration — add a new one.
+
+### Release check (clean-room install)
+Before every PyPI upload, run `scripts/cleanroom-install.sh`: it builds the wheel, installs it into a fresh venv with a fake `HOME`, and walks the README quick start. An editable install hides packaging gaps (0.1.0 shipped without its migrations and `hafiz init` failed on every clean machine).
 
 ### Dogfooding
 Hafiz indexes itself. After non-trivial changes, re-ingest and spot-check:

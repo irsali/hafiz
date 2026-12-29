@@ -366,6 +366,7 @@ async def test_an_edit_and_a_delete_reach_the_index(clean):
 
 async def _alembic(direction: str, revision: str) -> None:
     from alembic import command
+
     from hafiz.core.database import _alembic_config
 
     cfg = _alembic_config()

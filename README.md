@@ -763,8 +763,9 @@ hafiz/
     watcher.py         -- File system watcher
   data/agents/         -- Distributable agent skill files
     skills.md          -- Universal hafiz skill (installed by hafiz agent install)
+  migrations/          -- Database migrations (Alembic; ships inside the package)
 tests/                 -- pytest test suite
-alembic/               -- Database migrations
+alembic.ini            -- Dev-only: lets `alembic revision` find hafiz/migrations
 hafiz.toml.example     -- Configuration template
 CLAUDE.md              -- Project development guide (Claude Code, local agents)
 docs/                  -- All narrative documentation
