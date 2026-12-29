@@ -7,13 +7,13 @@
     "url": "https://github.com/irsali/hafiz",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://github.com/irsali/hafiz",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "hafiz-memory",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

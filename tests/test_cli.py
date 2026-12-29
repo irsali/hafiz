@@ -5,6 +5,7 @@ import json
 import pytest
 from typer.testing import CliRunner
 
+from hafiz import __version__
 from hafiz.cli import app
 
 runner = CliRunner()
@@ -35,7 +36,7 @@ async def _db_available() -> bool:
 def test_version():
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
-    assert "0.1.0" in result.output
+    assert __version__ in result.output
 
 
 def test_help():
